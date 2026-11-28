@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearAir — Your Family's Air Quality Assistant</title>
+  <meta name="description" content="GenAI-powered assistant that helps families navigate winter smog and urban air pollution with personalized routines, indoor air quality hacks, and sustainable alternatives." />
+  <meta name="keywords" content="air quality, smog, pollution, AQI, family health, indoor air, Gemini AI" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Particle Canvas Background -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+          <path d="M8 16c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="3" fill="currentColor"/>
+          <path d="M16 8v2M16 22v2M8 16H6M26 16h-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-title">ClearAir</span>
+    </div>
+    <div class="nav-center">
+      <div class="nav-aqi-pill" id="nav-aqi-pill">
+        <span class="nav-aqi-dot" id="nav-aqi-dot"></span>
+        <span id="nav-aqi-label">Fetching AQI…</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" id="refresh-btn" title="Refresh Air Data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 4v6h-6M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+        </svg>
+      </button>
+      <button class="nav-btn" id="settings-btn" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🌫️ Real-time Air Quality Intelligence</div>
+      <h1 class="hero-title">Breathe Smarter,<br/><span class="hero-title-accent">Live Healthier</span></h1>
+      <p class="hero-subtitle">Your AI-powered family companion for navigating winter smog, urban pollution, and building low-emission daily routines.</p>
+
+      <!-- Location Input -->
+      <div class="location-bar" id="location-bar">
+        <div class="location-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <input type="text" id="city-input" class="location-input" placeholder="Enter your city… or allow location access" />
+        <button class="location-btn" id="detect-location-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+          </svg>
+          Detect
+        </button>
+        <button class="location-btn primary" id="search-location-btn">Search</button>
+      </div>
+      <p class="location-name" id="location-name">📍 Waiting for location…</p>
+    </div>
+  </section>
+
+  <!-- ===== MAIN DASHBOARD ===== -->
+  <main class="main-container" id="main-container">
+
+    <!-- AQI Gauge + Pollutants Row -->
+    <section class="dashboard-section" id="dashboard-section">
+      <div class="section-header">
+        <h2 class="section-title">Air Quality Dashboard</h2>
+        <span class="section-badge" id="last-updated">Updating…</span>
+      </div>
+      <div class="dashboard-grid">
+
+        <!-- AQI Gauge Card -->
+        <div class="card gauge-card" id="gauge-card">
+          <div class="card-label">US Air Quality Index</div>
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 200 130" id="gauge-svg">
+              <!-- Track -->
+              <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="#1e2a3a" stroke-width="16" stroke-linecap="round"/>
+              <!-- Value arc -->
+              <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round"
+                    stroke-dasharray="251.2" stroke-dashoffset="251.2" id="gauge-arc" class="gauge-arc-animated"/>
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00e676"/>
+                  <stop offset="30%" stop-color="#ffeb3b"/>
+                  <stop offset="60%" stop-color="#ff9800"/>
+                  <stop offset="80%" stop-color="#f44336"/>
+                  <stop offset="100%" stop-color="#9c27b0"/>
+                </linearGradient>
+              </defs>
+              <!-- Needle -->
+              <line x1="100" y1="110" x2="100" y2="40" stroke="#fff" stroke-width="2.5" stroke-linecap="round" id="gauge-needle" style="transform-origin:100px 110px; transform:rotate(0deg)" class="gauge-needle-animated"/>
+              <circle cx="100" cy="110" r="6" fill="#fff"/>
+            </svg>
+            <div class="gauge-value-wrap">
+              <span class="gauge-value" id="gauge-value">--</span>
+              <span class="gauge-unit">AQI</span>
+            </div>
+          </div>
+          <div class="gauge-status" id="gauge-status">Loading…</div>
+          <div class="gauge-desc" id="gauge-desc">Fetching air quality data for your location</div>
+        </div>
+
+        <!-- Pollutant Cards -->
+        <div class="pollutants-grid">
+          <div class="card pollutant-card" id="card-pm25">
+            <div class="pollutant-icon">🔴</div>
+            <div class="pollutant-name">PM2.5</div>
+            <div class="pollutant-value" id="val-pm25">--</div>
+            <div class="pollutant-unit">µg/m³</div>
+            <div class="pollutant-bar-wrap"><div class="pollutant-bar" id="bar-pm25"></div></div>
+            <div class="pollutant-desc">Fine particles — penetrate lungs deeply</div>
+          </div>
+          <div class="card pollutant-card" id="card-pm10">
+            <div class="pollutant-icon">🟠</div>
+            <div class="pollutant-name">PM10</div>
+            <div class="pollutant-value" id="val-pm10">--</div>
+            <div class="pollutant-unit">µg/m³</div>
+            <div class="pollutant-bar-wrap"><div class="pollutant-bar" id="bar-pm10"></div></div>
+            <div class="pollutant-desc">Coarse particles — irritate airways</div>
+          </div>
+          <div class="card pollutant-card" id="card-no2">
+            <div class="pollutant-icon">🟡</div>
+            <div class="pollutant-name">NO₂</div>
+            <div class="pollutant-value" id="val-no2">--</div>
+            <div class="pollutant-unit">µg/m³</div>
+            <div class="pollutant-bar-wrap"><div class="pollutant-bar" id="bar-no2"></div></div>
+            <div class="pollutant-desc">Nitrogen dioxide — from traffic & heating</div>
+          </div>
+          <div class="card pollutant-card" id="card-o3">
+            <div class="pollutant-icon">🔵</div>
+            <div class="pollutant-name">Ozone</div>
+            <div class="pollutant-value" id="val-o3">--</div>
+            <div class="pollutant-unit">µg/m³</div>
+            <div class="pollutant-bar-wrap"><div class="pollutant-bar" id="bar-o3"></div></div>
+            <div class="pollutant-desc">Ground ozone — triggers asthma attacks</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Health Risk Banners -->
+      <div class="health-risks" id="health-risks">
+        <div class="risk-card risk-children" id="risk-children">
+          <div class="risk-icon">👶</div>
+          <div class="risk-info">
+            <div class="risk-group">Children & Infants</div>
+            <div class="risk-msg" id="risk-msg-children">Loading advisory…</div>
+          </div>
+          <div class="risk-level" id="risk-level-children">--</div>
+        </div>
+        <div class="risk-card risk-elderly" id="risk-elderly">
+          <div class="risk-icon">👴</div>
+          <div class="risk-info">
+            <div class="risk-group">Elderly (65+)</div>
+            <div class="risk-msg" id="risk-msg-elderly">Loading advisory…</div>
+          </div>
+          <div class="risk-level" id="risk-level-elderly">--</div>
+        </div>
+        <div class="risk-card risk-asthma" id="risk-asthma">
+          <div class="risk-icon">🫁</div>
+          <div class="risk-info">
+            <div class="risk-group">Asthma & Heart Conditions</div>
+            <div class="risk-msg" id="risk-msg-asthma">Loading advisory…</div>
+          </div>
+          <div class="risk-level" id="risk-level-asthma">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Layout: AI Chat + Routines -->
+    <div class="two-col-layout">
+
+      <!-- ===== AI CHAT PANEL ===== -->
+      <section class="card chat-panel" id="chat-panel">
+        <div class="panel-header">
+          <div class="panel-icon ai-icon">🤖</div>
+          <div>
+            <h2 class="panel-title">AI Air Quality Assistant</h2>
+            <p class="panel-subtitle">Powered by Gemini AI</p>
+          </div>
+          <div class="ai-status" id="ai-status">
+            <span class="status-dot" id="ai-status-dot"></span>
+            <span id="ai-status-label">Offline</span>
+          </div>
+        </div>
+
+        <!-- API Key Banner -->
+        <div class="api-key-banner" id="api-key-banner">
+          <div class="api-key-icon">🔑</div>
+          <div class="api-key-text">
+            <strong>Connect Gemini AI</strong>
+            <p>Add your free Gemini API key to unlock personalized advice</p>
+          </div>
+          <button class="btn-primary btn-sm" id="api-key-banner-btn">Add Key →</button>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-bubble assistant-bubble intro-bubble">
+            <div class="bubble-avatar">🌿</div>
+            <div class="bubble-content">
+              <p>Hi! I'm your <strong>ClearAir Assistant</strong>. Once you connect your Gemini API key and share your location, I'll give you real-time, personalized advice to protect your family from air pollution.</p>
+              <p style="margin-top:8px;">Ask me anything — from <em>"Is it safe for my child to play outside?"</em> to <em>"What can I cook tonight that reduces indoor pollution?"</em></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="quick-prompts" id="quick-prompts">
+          <button class="quick-prompt-btn" data-prompt="Is it safe for my kids to play outside today given the current air quality?">👶 Kids outside safe?</button>
+          <button class="quick-prompt-btn" data-prompt="Give me a low-emission morning routine for my family for today.">🌅 Morning routine</button>
+          <button class="quick-prompt-btn" data-prompt="What are the best indoor air quality hacks for my home right now?">🏠 Indoor air tips</button>
+          <button class="quick-prompt-btn" data-prompt="Explain the health impact of today's PM2.5 level in simple terms.">🫁 Health impact</button>
+          <button class="quick-prompt-btn" data-prompt="Suggest sustainable transport alternatives for my daily commute.">🚲 Green commute</button>
+          <button class="quick-prompt-btn" data-prompt="What plants should I keep indoors to help purify air?">🌱 Air purifying plants</button>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="chat-input-row" id="chat-input-row">
+          <input type="text" id="chat-input" class="chat-input" placeholder="Ask about air quality, routines, health tips…" />
+          <button class="send-btn" id="send-btn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ===== RIGHT COLUMN ===== -->
+      <div class="right-col">
+
+        <!-- Daily Routine Planner -->
+        <section class="card routine-panel" id="routine-panel">
+          <div class="panel-header">
+            <div class="panel-icon">📅</div>
+            <div>
+              <h2 class="panel-title">Low-Emission Daily Routine</h2>
+              <p class="panel-subtitle">AI-tailored for today's air quality</p>
+            </div>
+            <button class="btn-ghost btn-sm" id="gen-routine-btn">Generate</button>
+          </div>
+          <div class="routine-tabs">
+            <button class="routine-tab active" data-tab="morning" id="tab-morning">🌅 Morning</button>
+            <button class="routine-tab" data-tab="commute" id="tab-commute">🚆 Commute</button>
+            <button class="routine-tab" data-tab="evening" id="tab-evening">🌆 Evening</button>
+          </div>
+          <div class="routine-content" id="routine-content">
+            <div class="routine-placeholder">
+              <div class="placeholder-icon">📋</div>
+              <p>Click <strong>Generate</strong> to get your AI-crafted low-emission routine based on today's air quality and your family profile.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Indoor Air Quality Tips -->
+        <section class="card tips-panel" id="tips-panel">
+          <div class="panel-header">
+            <div class="panel-icon">🏠</div>
+            <div>
+              <h2 class="panel-title">Indoor Air Quality Hacks</h2>
+              <p class="panel-subtitle">Smart tips to keep your home clean</p>
+            </div>
+            <button class="btn-ghost btn-sm" id="gen-tips-btn">Refresh</button>
+          </div>
+          <div class="tips-list" id="tips-list">
+            <div class="tip-item">
+              <div class="tip-icon">🪴</div>
+              <div class="tip-body">
+                <div class="tip-title">Snake Plant (Sansevieria)</div>
+                <div class="tip-text">Absorbs benzene, formaldehyde & CO₂. Place 1 per 100 sq ft of living space.</div>
+              </div>
+              <div class="tip-impact high">High</div>
+            </div>
+            <div class="tip-item">
+              <div class="tip-icon">💨</div>
+              <div class="tip-body">
+                <div class="tip-title">HEPA Air Purifier</div>
+                <div class="tip-text">Captures 99.97% of PM2.5 particles. Run on low continuously in bedrooms during smog.</div>
+              </div>
+              <div class="tip-impact high">High</div>
+            </div>
+            <div class="tip-item">
+              <div class="tip-icon">🪟</div>
+              <div class="tip-body">
+                <div class="tip-title">Strategic Ventilation</div>
+                <div class="tip-text">Open windows only when AQI < 50. Seal gaps with weatherstripping during smog events.</div>
+              </div>
+              <div class="tip-impact medium">Medium</div>
+            </div>
+            <div class="tip-item">
+              <div class="tip-icon">🕯️</div>
+              <div class="tip-body">
+                <div class="tip-title">Avoid Candles & Incense</div>
+                <div class="tip-text">These add fine particles indoors. Switch to LED candles or diffusers with water mist.</div>
+              </div>
+              <div class="tip-impact medium">Medium</div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ===== SUSTAINABLE ALTERNATIVES + IMPACT TRACKER ===== -->
+    <div class="bottom-section">
+
+      <!-- Sustainable Alternatives -->
+      <section class="card alternatives-panel" id="alternatives-panel">
+        <div class="panel-header">
+          <div class="panel-icon">🌱</div>
+          <div>
+            <h2 class="panel-title">Sustainable Alternatives</h2>
+            <p class="panel-subtitle">Swap polluting habits for cleaner ones</p>
+          </div>
+          <button class="btn-ghost btn-sm" id="gen-alts-btn">Get Suggestions</button>
+        </div>
+        <div class="alts-grid" id="alts-grid">
+          <div class="alt-card" data-action="walk">
+            <div class="alt-swap">
+              <div class="alt-from">🚗 Car</div>
+              <div class="alt-arrow">→</div>
+              <div class="alt-to">🚶 Walk / Bike</div>
+            </div>
+            <div class="alt-impact-line">
+              <span class="alt-co2">-2.4 kg CO₂/day</span>
+              <span class="alt-health">❤️ Boosts lung capacity</span>
+            </div>
+            <button class="alt-adopt-btn" data-action="walk" id="adopt-walk">I'll do this today</button>
+          </div>
+          <div class="alt-card" data-action="heat">
+            <div class="alt-swap">
+              <div class="alt-from">🔥 Gas Heater</div>
+              <div class="alt-arrow">→</div>
+              <div class="alt-to">⚡ Heat Pump</div>
+            </div>
+            <div class="alt-impact-line">
+              <span class="alt-co2">-3.8 kg CO₂/day</span>
+              <span class="alt-health">🫁 Reduces NO₂ indoors</span>
+            </div>
+            <button class="alt-adopt-btn" data-action="heat" id="adopt-heat">I'll do this today</button>
+          </div>
+          <div class="alt-card" data-action="cook">
+            <div class="alt-swap">
+              <div class="alt-from">🍳 Gas Stove</div>
+              <div class="alt-arrow">→</div>
+              <div class="alt-to">⚡ Induction</div>
+            </div>
+            <div class="alt-impact-line">
+              <span class="alt-co2">-1.1 kg CO₂/day</span>
+              <span class="alt-health">👶 Safer for children</span>
+            </div>
+            <button class="alt-adopt-btn" data-action="cook" id="adopt-cook">I'll do this today</button>
+          </div>
+          <div class="alt-card" data-action="mask">
+            <div class="alt-swap">
+              <div class="alt-from">😮 No protection</div>
+              <div class="alt-arrow">→</div>
+              <div class="alt-to">😷 N95 / N99 Mask</div>
+            </div>
+            <div class="alt-impact-line">
+              <span class="alt-co2">Personal protection</span>
+              <span class="alt-health">🛡️ Filters 95% PM2.5</span>
+            </div>
+            <button class="alt-adopt-btn" data-action="mask" id="adopt-mask">I'll do this today</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Impact Tracker -->
+      <section class="card impact-panel" id="impact-panel">
+        <div class="panel-header">
+          <div class="panel-icon">💚</div>
+          <div>
+            <h2 class="panel-title">Your Impact Today</h2>
+            <p class="panel-subtitle">Tracking your healthy choices</p>
+          </div>
+        </div>
+        <div class="impact-stats">
+          <div class="impact-stat">
+            <div class="impact-stat-value" id="impact-co2">0.0</div>
+            <div class="impact-stat-label">kg CO₂ Saved</div>
+            <div class="impact-stat-icon">🌿</div>
+          </div>
+          <div class="impact-stat">
+            <div class="impact-stat-value" id="impact-actions">0</div>
+            <div class="impact-stat-label">Green Actions</div>
+            <div class="impact-stat-icon">✅</div>
+          </div>
+          <div class="impact-stat">
+            <div class="impact-stat-value" id="impact-score">0</div>
+            <div class="impact-stat-label">Health Score</div>
+            <div class="impact-stat-icon">❤️</div>
+          </div>
+        </div>
+        <div class="impact-bar-label">
+          <span>Daily Health Score</span>
+          <span id="impact-pct">0%</span>
+        </div>
+        <div class="impact-bar-track">
+          <div class="impact-bar-fill" id="impact-bar-fill" style="width:0%"></div>
+        </div>
+        <div class="impact-actions-log" id="impact-actions-log">
+          <div class="log-empty">Start adopting sustainable alternatives above to track your impact!</div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ Settings & Profile</h3>
+        <button class="modal-close" id="settings-close">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <div class="settings-section">
+          <h4 class="settings-heading">🔑 Gemini API Key</h4>
+          <p class="settings-desc">Get your free API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="settings-link">Google AI Studio</a>. It's free for personal use.</p>
+          <div class="settings-input-row">
+            <input type="password" id="api-key-input" class="settings-input" placeholder="AIza..." />
+            <button class="btn-primary" id="save-api-key-btn">Save</button>
+          </div>
+          <div class="api-key-status" id="api-key-status"></div>
+        </div>
+
+        <div class="settings-section">
+          <h4 class="settings-heading">👨‍👩‍👧‍👦 Family Profile</h4>
+          <p class="settings-desc">Help us personalize health advice for your household.</p>
+          <div class="profile-row">
+            <label class="profile-label">Family members:</label>
+            <div class="profile-checkboxes">
+              <label class="check-label"><input type="checkbox" id="has-children" class="profile-check"> Infants/Children</label>
+              <label class="check-label"><input type="checkbox" id="has-elderly" class="profile-check"> Elderly (65+)</label>
+              <label class="check-label"><input type="checkbox" id="has-asthma" class="profile-check"> Asthma/Respiratory</label>
+              <label class="check-label"><input type="checkbox" id="has-heart" class="profile-check"> Heart Conditions</label>
+            </div>
+          </div>
+          <div class="profile-row">
+            <label class="profile-label" for="home-type">Home type:</label>
+            <select id="home-type" class="settings-select">
+              <option value="apartment">Apartment / Flat</option>
+              <option value="house">House with garden</option>
+              <option value="condo">Condo / High-rise</option>
+            </select>
+          </div>
+          <div class="profile-row">
+            <label class="profile-label" for="commute-type">Primary commute:</label>
+            <select id="commute-type" class="settings-select">
+              <option value="car">Personal car</option>
+              <option value="public">Public transport</option>
+              <option value="bike">Bike / Walk</option>
+              <option value="wfh">Work from home</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="save-profile-btn" style="margin-top:12px;">Save Profile</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST NOTIFICATIONS ===== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ===== LOADING OVERLAY ===== -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-content">
+      <div class="loading-rings">
+        <div class="ring ring1"></div>
+        <div class="ring ring2"></div>
+        <div class="ring ring3"></div>
+      </div>
+      <div class="loading-text" id="loading-text">Detecting your location…</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
